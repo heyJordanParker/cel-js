@@ -1,6 +1,7 @@
 import { Parser } from './Parser/Parser.js'
 import { Configuration } from './Runtime/Configuration.js'
-import { Runtime } from './Runtime/Runtime.js'
+import { Environment } from './Environment/Environment.js'
+import { Interpreter } from './Interpreter/Interpreter.js'
 import type { Value } from './Value/Value.js'
 
 export function evaluate(
@@ -8,5 +9,9 @@ export function evaluate(
   variables: Record<string, unknown> = {},
   configuration: Configuration = new Configuration(),
 ): Value {
-  return new Runtime(configuration).run(new Parser().parse(expression), variables)
+  return new Interpreter(
+    configuration,
+    configuration.getOperationRegistry(),
+    Environment.fromObject(variables),
+  ).run(new Parser().parse(expression))
 }

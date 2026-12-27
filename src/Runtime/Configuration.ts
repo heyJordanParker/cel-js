@@ -2,7 +2,6 @@ import { CallableExtension } from '../Extension/Callable/CallableExtension.js'
 import type { HostFunction } from '../Extension/Callable/CallableFunction.js'
 import { CoreExtension } from '../Extension/Core/CoreExtension.js'
 import { DateTimeExtension } from '../Extension/DateTime/DateTimeExtension.js'
-import type { ExtensionInterface } from '../Extension/ExtensionInterface.js'
 import { ListExtension } from '../Extension/List/ListExtension.js'
 import { MathExtension } from '../Extension/Math/MathExtension.js'
 import { StringExtension } from '../Extension/String/StringExtension.js'
@@ -20,6 +19,7 @@ import { OrMacro } from '../Interpreter/Macro/OrMacro.js'
 import { OrValueMacro } from '../Interpreter/Macro/OrValueMacro.js'
 import { TransformListMacro } from '../Interpreter/Macro/TransformListMacro.js'
 import { TransformMapMacro } from '../Interpreter/Macro/TransformMapMacro.js'
+import { OperationRegistry } from './OperationRegistry.js'
 
 export interface ConfigurationOptions {
   functions?: Record<string, HostFunction>
@@ -27,7 +27,7 @@ export interface ConfigurationOptions {
 
 export class Configuration {
   private readonly macroRegistry = new MacroRegistry()
-  private readonly extensions: ExtensionInterface[]
+  private readonly operationRegistry = new OperationRegistry()
 
   constructor(options: ConfigurationOptions = {}) {
     for (const macro of [
@@ -48,18 +48,20 @@ export class Configuration {
       this.macroRegistry.register(macro)
     }
 
-    this.extensions = [
+    for (const extension of [
       new CoreExtension(),
       new DateTimeExtension(),
       new StringExtension(),
       new ListExtension(),
       new MathExtension(),
       new CallableExtension(options.functions ?? {}),
-    ]
+    ]) {
+      this.operationRegistry.register(extension)
+    }
   }
 
-  getExtensions(): ExtensionInterface[] {
-    return this.extensions
+  getOperationRegistry(): OperationRegistry {
+    return this.operationRegistry
   }
 
   getMacroRegistry(): MacroRegistry {
